@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@convex-dev/better-auth": "^0.13.1",
     "@hookform/resolvers": "^7.0.24",
+    "better-auth": "~1.7.31",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "convex": "^1.52.0",
