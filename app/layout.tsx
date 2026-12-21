@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Navbar } from "../components/web/Navbar";
 import { ThemeProvider } from "@/components/ui/theme-provider";
+import { ConvexClientProvider } from "@/components/web/ConvexClientProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -34,8 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             disableTransitionOnChange
           >
             <main className="max-w-7xl mx-auto w-full px-4 md:px-6 lg:px-8">
-              <Navbar />
-              {children}
+              <ConvexClientProvider>{children}</ConvexClientProvider>
             </main>
           </ThemeProvider>
         
