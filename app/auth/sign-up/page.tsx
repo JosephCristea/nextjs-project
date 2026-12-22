@@ -10,9 +10,12 @@ import { Button } from '@/components/ui/button'
 import { authClient } from '@/lib/auth-client';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation'
+import { useTransition } from 'react';
+import { Loader2 } from 'lucide-react'
 import z from 'zod'
 
 export default function SignUpPage() {
+  const [isPending, startTransition] = useTransition();
   const router = useRouter(); 
 
   //resolver checks the form against the signUpSchema to ensure that entered input matches schema
@@ -25,8 +28,9 @@ export default function SignUpPage() {
     },
   });
 
-  async function onSubmit(data: z.infer<typeof signUpSchema>) {
-    await authClient.signUp.email({
+  function onSubmit(data: z.infer<typeof signUpSchema>) {
+    startTransition(async () => {
+      await authClient.signUp.email({
       email: data.email,
       name: data.name,
       password: data.password,
@@ -39,7 +43,8 @@ export default function SignUpPage() {
           toast.error(error.error.message);
         })
       }
-    });
+      });
+    })
   }
   
   //form.handleSubmit will only trigger onSubmit once the data is validated, passes schema
@@ -105,7 +110,15 @@ export default function SignUpPage() {
                 </Field>
                 )}
             />
-            <Button type="submit">Sign Up</Button>
+            <Button type="submit" disabled={isPending}>{isPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin"/>
+                <span>Loading...</span>
+              </>
+            ) : (
+              <span>Sign up</span>
+            )}
+            </Button>
           </FieldGroup>
         </form>
       </CardContent>

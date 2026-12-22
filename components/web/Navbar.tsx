@@ -46,7 +46,8 @@ export function Navbar() {
                 toast.error(error.error.message);
               })
             }
-          })}>
+          })}
+          className={buttonVariants()}>
             Logout
           </Button> 
         ): (

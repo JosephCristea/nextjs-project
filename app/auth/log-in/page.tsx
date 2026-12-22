@@ -97,7 +97,8 @@ export default function LoginPage() {
               </>
             ) : (
               <span>Log in</span>
-            )}</Button>
+            )}
+            </Button>
           </FieldGroup>
         </form>
       </CardContent>
