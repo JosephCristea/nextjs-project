@@ -7,8 +7,13 @@ import { signUpSchema } from '@/app/schemas/auth';
 import { FieldGroup, FieldLabel, Field, FieldError } from '@/components/ui/field'; 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { authClient } from '@/lib/auth-client';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation'
+import z from 'zod'
 
 export default function SignUpPage() {
+  const router = useRouter(); 
 
   //resolver checks the form against the signUpSchema to ensure that entered input matches schema
   const form = useForm({
@@ -20,10 +25,24 @@ export default function SignUpPage() {
     },
   });
 
-  function onSubmit() {
-    console.log("yo");
+  async function onSubmit(data: z.infer<typeof signUpSchema>) {
+    await authClient.signUp.email({
+      email: data.email,
+      name: data.name,
+      password: data.password,
+      fetchOptions: {
+        onSuccess: (() => {
+          toast.success("Account created successfully");
+          router.push('/');
+        }),
+        onError: ((error) => {
+          toast.error(error.error.message);
+        })
+      }
+    });
   }
   
+  //form.handleSubmit will only trigger onSubmit once the data is validated, passes schema
   return (
     <Card>
       <CardHeader>
