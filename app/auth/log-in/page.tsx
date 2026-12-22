@@ -11,9 +11,12 @@ import { authClient } from '@/lib/auth-client';
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import z from 'zod'
+import { useTransition } from 'react';
+import { Loader2 } from 'lucide-react';
 
 
 export default function LoginPage() {
+  const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const form = useForm({
       resolver: zodResolver(loginSchema),
@@ -23,7 +26,8 @@ export default function LoginPage() {
       },
     });
 
-    async function onSubmit(data: z.infer<typeof loginSchema>) {
+    function onSubmit(data: z.infer<typeof loginSchema>) {
+      startTransition(async () => {
         await authClient.signIn.email({
           email: data.email,
           password: data.password,
@@ -37,6 +41,8 @@ export default function LoginPage() {
             })
           }
         });
+      })
+        
     }
   
   return (
@@ -84,7 +90,14 @@ export default function LoginPage() {
                 </Field>
                 )}
             />
-            <Button type="submit">Log in</Button>
+            <Button type="submit" disabled={isPending}>{isPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin"/>
+                <span>Loading...</span>
+              </>
+            ) : (
+              <span>Log in</span>
+            )}</Button>
           </FieldGroup>
         </form>
       </CardContent>
