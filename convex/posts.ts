@@ -1,8 +1,8 @@
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
 import { authComponent } from "./auth";
 
-// Create a new task with the given text
+//endpoint to create (POST) a new blogpost
 export const createPost = mutation({
   //validate arguements
   args: {title: v.string(), body: v.string() },
@@ -26,3 +26,13 @@ export const createPost = mutation({
     return blogArticle;
   },
 });
+
+//endpoint to GET all posts
+export const getPosts = query({
+  args: {},
+  handler: async (ctx) => {
+    const posts = await ctx.db.query('posts').order("desc").collect();
+
+    return posts
+  }
+})

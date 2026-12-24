@@ -15,6 +15,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        hostname: "images.unsplashed.com",
+        protocol: "https",
+        port: ""
+      }
+    ]
+  }
 };
 
 export default nextConfig;
