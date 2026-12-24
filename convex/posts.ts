@@ -4,7 +4,7 @@ import { authComponent } from "./auth";
 
 // Create a new task with the given text
 export const createPost = mutation({
-  //args is what is needed from the client side to process the request
+  //validate arguements
   args: {title: v.string(), body: v.string() },
 
   //handler defines the logic

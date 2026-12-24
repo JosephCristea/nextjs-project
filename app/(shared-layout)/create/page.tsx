@@ -1,5 +1,6 @@
 "use client"
 
+import { createBlogAction } from "@/app/actions";
 import { postSchema } from "@/app/schemas/blog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +21,6 @@ import z from "zod";
 export default function CreateRoute() {
   const [isPending, startTransition] = useTransition();
   const router = useRouter()
-  const mutation = useMutation(api.posts.createPost);
   const form = useForm({
     resolver: zodResolver(postSchema),
     defaultValues: {
@@ -30,15 +30,12 @@ export default function CreateRoute() {
   });
 
   function onSubmit(values: z.infer<typeof postSchema>) {
-    startTransition(() => {
-      mutation({
-        body: values.content,
-        title: values.title
-      });
+    startTransition(async () => {
+      console.log("This runs on the client side");
 
-      toast.success("Post created!");
-      router.push('/');
-    })
+      await createBlogAction(values);
+
+    });
   }
 
   return (
