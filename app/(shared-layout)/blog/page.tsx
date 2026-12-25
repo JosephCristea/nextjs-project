@@ -1,12 +1,13 @@
-"use client"
-
-import { Card } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/convex/_generated/api";
-import { useQuery } from "convex/react";
+import { fetchQuery } from "convex/nextjs";
 import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
 
-export default function BlogPage() {
-  const data = useQuery(api.posts.getPosts);
+export default  function BlogPage() {
 
   //<Image> component is necessary since it creates a placeholder for the image until the actual image loads
   //to prevent layout shifts
@@ -16,18 +17,60 @@ export default function BlogPage() {
         <h1 className="text-4xl font-extrabold tracking-tight sm:-5xl">Our Blog</h1>
         <p className="pt-4 max-auto text-xl text-muted-foreground">Insights, thoughts and trends from our team!</p>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {data?.map((post) => (
-          <Card key={post._id}>
-            <div>
-              <Image 
-              width={500}
-              height={800}
-              />
-            </div>
-          </Card>
-        ))}
-      </div>
+      <Suspense fallback={ <SkeletonLoadingUI />}>
+        <LoadBlogList />
+      </Suspense>
+    </div>
+  );
+}
+
+async function LoadBlogList() {
+  //a delay on the server side causes a big blocking event, nothing will load until the delay is finished
+  await new Promise((resolve) => setTimeout(resolve, 5000))
+  const data = await fetchQuery(api.posts.getPosts)
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {data?.map((post) => (
+        <Card key={post._id} className="pt-0">
+          <div className="relative h-48 w-full overflow-hidden">
+            <Image 
+            src=""
+            alt=""
+            fill
+            className="rounded-t-lg"
+            />
+          </div>
+          <CardContent>
+            <Link href={`/blog/${post._id}`}>
+              <h1 className="text-2xl font-bold hover:text-violet-600">{post.title}</h1>
+            </Link>
+            <p className="text-muted-foreground line-clamp-3">{post.body}</p>
+          </CardContent>
+          <CardFooter>
+            <Link className={buttonVariants({className: "w-full hover:color-violet-600"})} href={`/blog/${post._id}`}>
+              Read more
+            </Link>
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function SkeletonLoadingUI() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="flex flex-col space-y-3"> 
+          <Skeleton className="h-48 w-full rounded-xl"/>
+          <div className="space-y-2 flex flex-col">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
