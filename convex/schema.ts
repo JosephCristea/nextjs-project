@@ -8,6 +8,7 @@ export default defineSchema({
     //Define the document inside posts table
     title: v.string(),
     body: v.string(),
-    authorId: v.string()
+    authorId: v.string(),
+    imageStorageId: v.optional(v.id('_storage'))
   })
 })

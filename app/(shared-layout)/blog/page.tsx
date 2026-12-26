@@ -26,8 +26,12 @@ export default  function BlogPage() {
 
 async function LoadBlogList() {
   //a delay on the server side causes a big blocking event, nothing will load until the delay is finished
-  await new Promise((resolve) => setTimeout(resolve, 5000))
   const data = await fetchQuery(api.posts.getPosts)
+  data?.map((post) => {
+    if(post.imageStorageId !== undefined) {
+      console.log(post.imageStorageId)
+    }
+  })
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -35,10 +39,12 @@ async function LoadBlogList() {
         <Card key={post._id} className="pt-0">
           <div className="relative h-48 w-full overflow-hidden">
             <Image 
-            src=""
-            alt=""
-            fill
-            className="rounded-t-lg"
+              src={post.imageUrl ?? 
+                'https://plus.unsplash.com/premium_photo-1663090593977-9923cc536f3b?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'
+              }
+              alt="image"
+              fill
+              className="rounded-t-lg object-cover"
             />
           </div>
           <CardContent>

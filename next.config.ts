@@ -16,13 +16,18 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
-        hostname: "images.unsplashed.com",
+        hostname: "plus.unsplash.com",
         protocol: "https",
-        port: ""
-      }
-    ]
+      },
+      {
+        hostname: "127.0.0.1",
+        protocol: "http",
+        port: "3210",
+      },
+    ],
   }
 };
 
