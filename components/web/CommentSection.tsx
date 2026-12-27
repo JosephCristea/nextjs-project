@@ -18,7 +18,6 @@ import { useTransition } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Separator } from "../ui/separator";
 
-
 export function CommentSection(props: {
   preLoadedComments: Preloaded<typeof api.comments.getCommentsByPost>
 }) {

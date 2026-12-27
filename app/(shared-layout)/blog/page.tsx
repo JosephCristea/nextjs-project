@@ -3,6 +3,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/convex/_generated/api";
 import { fetchQuery } from "convex/nextjs";
+import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -14,7 +15,17 @@ export const dynamic = "force-static";
 //we get get new data every 30 seconds and update the cache
 export const revalidate = 60; 
 
-export default  function BlogPage() {
+//Metadata is needed to improve SEO
+export const metadata: Metadata = {
+  title: "Blog | Next.js 16 Tutorial",
+  description: "Read out latest articles and insights",
+  category: "Web Development",
+  authors: [
+    {name: "Joseph Cristea"}
+  ]
+};
+
+export default function BlogPage() {
 
   //<Image> component is necessary since it creates a placeholder for the image until the actual image loads
   //to prevent layout shifts
