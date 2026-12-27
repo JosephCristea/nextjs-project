@@ -51,6 +51,7 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
       
       <Separator className="my-8"/>
       <p className="text-lg leading-relaxed text-foreground/90 whitespace-pre-wrap">{post.body}</p>
+      <Separator className="my-8"/>
     </div>
   );
 }
