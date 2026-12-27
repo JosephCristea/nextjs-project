@@ -3,7 +3,7 @@ import { Separator } from "@/components/ui/separator";
 import { CommentSection } from "@/components/web/CommentSection";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { fetchQuery } from "convex/nextjs";
+import { fetchQuery, preloadQuery } from "convex/nextjs";
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,8 +19,14 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
   //Destrcutre postId from params
   const { postId } = await params;
 
-  //Create a GET request by ID
-  const post = await fetchQuery(api.posts.getPostById, { postId: postId});
+  //Run independent queries in parallel to optimize loading time
+  const [post, preLoadedComments] = await Promise.all([
+    //Create a GET request by ID
+    await fetchQuery(api.posts.getPostById, { postId: postId}),
+
+    //Fetch the initial batch of comments and pass them into the commentsection component
+     await preloadQuery(api.comments.getCommentsByPost, { postId: postId }),
+  ]);
 
   if(!post) {
     return (
@@ -54,7 +60,7 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
       <p className="text-lg leading-relaxed text-foreground/90 whitespace-pre-wrap">{post.body}</p>
       <Separator className="my-8"/>
 
-      <CommentSection />
+      <CommentSection preLoadedComments={preLoadedComments}/>
     </div>
   );
 }
