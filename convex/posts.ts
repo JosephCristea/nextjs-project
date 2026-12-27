@@ -65,3 +65,31 @@ export const generateImageUploadURL = mutation({
     return await ctx.storage.generateUploadUrl();
   }
 })
+
+//endpoint to GET posts by id
+export const getPostById = query({
+  //Post Id passes are argument
+  args: {
+    postId: v.id('posts')
+  },
+
+  handler: async (ctx, args) => {
+    //Get the post by Id
+    const post = await ctx.db.get(args.postId);
+
+    if(!post) {
+      return null; 
+    }
+
+    //validate at the post has an image, return null if none found
+    const resolvedImageUrl = post?.imageStorageId !== undefined
+    ? await ctx.storage.getUrl(post.imageStorageId)
+    : null
+
+    //Return the post object
+    return {
+      ...post,
+      imageUrl: resolvedImageUrl
+    };
+  }
+})
