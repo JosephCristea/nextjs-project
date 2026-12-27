@@ -5,7 +5,14 @@ import { api } from "@/convex/_generated/api";
 import { fetchQuery } from "convex/nextjs";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
+
+export const dynamic = "force-static";
+//number of seconds until the data will be revalidated
+//Since we use force-static, but we the page is dynamically rendered, 
+//we get get new data every 30 seconds and update the cache
+export const revalidate = 60; 
 
 export default  function BlogPage() {
 
@@ -25,6 +32,9 @@ export default  function BlogPage() {
 }
 
 async function LoadBlogList() {
+
+  await connection();
+
   //a delay on the server side causes a big blocking event, nothing will load until the delay is finished
   const data = await fetchQuery(api.posts.getPosts)
   data?.map((post) => {
