@@ -1,5 +1,6 @@
-import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import { authComponent } from "./auth";
 
 //Endpoint to GET comments by post
 export const getCommentsByPost = query({
@@ -14,5 +15,28 @@ export const getCommentsByPost = query({
     .collect();
 
     return data; 
+  }
+})
+
+//Endpoint to POST comment for a specific blog post
+export const createComment = mutation({
+
+  args: {
+    body: v.string(),
+    postId: v.id('posts')
+  },
+  handler: async (ctx, args) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+
+    if(!user) {
+      throw new ConvexError("Not Authenticated");
+    }
+
+    return await ctx.db.insert('comments', {
+      postId: args.postId,
+      body: args.body,
+      authorId: user._id,
+      authorName: user.name
+    });
   }
 })
