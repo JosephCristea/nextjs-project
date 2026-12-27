@@ -21,6 +21,7 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
 
   //Create a GET request by ID
   const post = await fetchQuery(api.posts.getPostById, { postId: postId});
+  
 
   if(!post) {
     return (

@@ -1,6 +1,6 @@
 "use client"
 
-import { MessageSquare } from "lucide-react";
+import { Loader2, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardHeader } from "../ui/card";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,28 +14,33 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import z from "zod";
 import { toast } from "sonner";
+import { useTransition } from "react";
 
 
 export function CommentSection() {
   //Get the params form the URL, PostId is the current route of type Id<..
-  const params = useParams<{ PostId: Id<"posts"> }>();
+  const params = useParams<{ postId: Id<"posts"> }>();
   const createComment = useMutation(api.comments.createComment)
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm({
     resolver: zodResolver(commentSchema),
     defaultValues: {
       body: '',
-      postId: params.PostId
+      postId: params.postId
     },
   });
 
   async function onSubmit(data: z.infer<typeof commentSchema>) {
-    try {
-      await createComment(data);
-      toast.success("Comment posted")
-    } catch {
-      toast.error("Failed to create comment")
-    }
+    startTransition(async () => {
+      try {
+        await createComment(data);
+        form.reset();
+        toast.success("Comment posted");
+      } catch {
+        toast.error("Failed to create comment");
+      }
+    });
   }
 
   
@@ -52,7 +57,7 @@ export function CommentSection() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field>
-                  <FieldLabel>Full Name</FieldLabel>
+                  <FieldLabel>Comments:</FieldLabel>
                   <Textarea 
                     aria-invalid={fieldState.invalid} 
                     placeholder='Share your toughts!' 
@@ -65,7 +70,15 @@ export function CommentSection() {
                 )}
             />
 
-            <Button type="submit">Submit</Button>
+            <Button type="submit" disabled={isPending}>{isPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin"/>
+                <span>Loading...</span>
+              </>
+            ) : (
+              <span>Post comment</span>
+            )}
+            </Button>
         </form>
       </CardContent>
     </Card>
