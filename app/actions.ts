@@ -6,7 +6,7 @@ import { api } from "@/convex/_generated/api"
 import z from 'zod'
 import { redirect } from "next/navigation"
 import { getToken } from "@/lib/auth-server"
-import { revalidatePath } from "next/cache"
+import { updateTag } from "next/cache"
 
 //need use server to make it a server action
 export async function createBlogAction(values: z.infer<typeof postSchema>) {
@@ -71,8 +71,8 @@ export async function createBlogAction(values: z.infer<typeof postSchema>) {
     }
   }
 
-  //revalidate the cache on /blog page everytime a blog is created
-  revalidatePath('/blog');
+  //reference blog cache and update the cache instantly 
+  updateTag("blog")
   
   return redirect("/blog");
 

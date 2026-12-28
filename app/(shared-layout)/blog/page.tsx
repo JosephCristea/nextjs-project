@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/convex/_generated/api";
 import { fetchQuery } from "convex/nextjs";
 import { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 //export const dynamic = "force-static";
@@ -29,7 +29,7 @@ export default function BlogPage() {
 
   //<Image> component is necessary since it creates a placeholder for the image until the actual image loads
   //to prevent layout shifts
-  //Suspense boundaries tells NextJs that the component is dynamic
+  //Since cache has been implemented for the bloglist, Suspense boundary is no longer needed
   return (
     <div className="py-12">
       <div className="text-center pb-12">
@@ -44,12 +44,11 @@ export default function BlogPage() {
 }
 
 async function LoadBlogList() {
+  "use cache"; //Cache the result
+  cacheLife("hours"); //Revalidate the data every hour
 
-  //Rendering wont continue until a user requests the data
-  //Needed because cannot prerender a dynamic page
-  await connection();
+  cacheTag('blog'); //Add a key to reference this cache
 
-  //a delay on the server side causes a big blocking event, nothing will load until the delay is finished
   const data = await fetchQuery(api.posts.getPosts)
   data?.map((post) => {
     if(post.imageStorageId !== undefined) {
