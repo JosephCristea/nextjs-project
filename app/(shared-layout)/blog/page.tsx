@@ -9,11 +9,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-export const dynamic = "force-static";
+//export const dynamic = "force-static";
 //number of seconds until the data will be revalidated
 //Since we use force-static, but we the page is dynamically rendered, 
 //we get get new data every 30 seconds and update the cache
-export const revalidate = 60; 
+//export const revalidate = 60; 
 
 //Metadata is needed to improve SEO
 export const metadata: Metadata = {
@@ -29,6 +29,7 @@ export default function BlogPage() {
 
   //<Image> component is necessary since it creates a placeholder for the image until the actual image loads
   //to prevent layout shifts
+  //Suspense boundaries tells NextJs that the component is dynamic
   return (
     <div className="py-12">
       <div className="text-center pb-12">
@@ -44,6 +45,8 @@ export default function BlogPage() {
 
 async function LoadBlogList() {
 
+  //Rendering wont continue until a user requests the data
+  //Needed because cannot prerender a dynamic page
   await connection();
 
   //a delay on the server side causes a big blocking event, nothing will load until the delay is finished

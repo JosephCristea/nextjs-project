@@ -42,6 +42,7 @@ export async function generateMetadata({
 }
 
 export default async function PostIdRoute({ params }: PostIdRouteProps) {
+
   //Destrcutre postId from params
   const { postId } = await params;
 
