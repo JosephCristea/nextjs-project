@@ -2,7 +2,7 @@
 
 import { useForm, Controller } from 'react-hook-form'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import { zodResolver } from '@hookform/resolvers/zod';
+import { zodResolver } from '@hookform/resolvers/zod'
 import { signUpSchema } from '@/app/schemas/auth';
 import { FieldGroup, FieldLabel, Field, FieldError } from '@/components/ui/field'; 
 import { Input } from '@/components/ui/input'

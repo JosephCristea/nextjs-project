@@ -8,6 +8,7 @@ import { getToken } from "@/lib/auth-server";
 import { fetchQuery, preloadQuery } from "convex/nextjs";
 import { ArrowLeft } from "lucide-react";
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -57,6 +58,11 @@ export default async function PostIdRoute({ params }: PostIdRouteProps) {
     //Fetch user for the presence feature
     await fetchQuery(api.presence.getUserId, {}, { token })
   ]);
+
+  //Check user authorization
+  if(!userId) {
+    return redirect('/auth/log-in')
+  }
 
   if(!post) {
     return (
