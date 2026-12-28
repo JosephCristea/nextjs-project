@@ -11,6 +11,7 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 
 //Define props for this route
 interface PostIdRouteProps {
@@ -24,6 +25,8 @@ interface PostIdRouteProps {
 export async function generateMetadata({
   params
 }: PostIdRouteProps): Promise<Metadata> {
+  await connection();
+  
   const {postId} = await params;
 
   const post = await fetchQuery(api.posts.getPostById, { postId: postId});
@@ -42,7 +45,7 @@ export async function generateMetadata({
 }
 
 export default async function PostIdRoute({ params }: PostIdRouteProps) {
-
+  await connection();
   //Destrcutre postId from params
   const { postId } = await params;
 
