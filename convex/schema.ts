@@ -10,6 +10,12 @@ export default defineSchema({
     body: v.string(),
     authorId: v.string(),
     imageStorageId: v.optional(v.id('_storage'))
+
+  }).searchIndex('search_title', {
+    searchField: 'title'
+     
+  }).searchIndex('search_body', {
+    searchField: 'body'
   }),
 
   //Define comments table
